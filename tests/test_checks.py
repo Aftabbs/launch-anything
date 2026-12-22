@@ -157,6 +157,19 @@ def test_example_accepts_any_command_without_a_manifest(project):
     assert project.outcome("example") == ("pass", "found: make run")
 
 
+def test_example_accepts_an_npm_script_that_exists(project):
+    project.write("package.json", '{"scripts": {"dev": "vite"}}')
+    project.replace(EXAMPLE, "```\nnpm run dev  # opens the app\n```")
+    assert project.outcome("example")[0] == "pass"
+
+
+def test_example_names_an_npm_script_that_does_not_exist(project):
+    project.write("package.json", '{"scripts": {"dev": "vite"}}')
+    project.replace(EXAMPLE, "```\nnpm run serve\n```")
+    message = "the README runs npm script 'serve', which is not in the repo"
+    assert project.outcome("example") == ("fail", message)
+
+
 def test_links_names_missing_files(project):
     project.replace("docs/guide.md#start", "docs/nope.md")
     assert project.outcome("links") == ("fail", "not in the repo: docs/nope.md")

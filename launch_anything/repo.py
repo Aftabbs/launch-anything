@@ -50,6 +50,19 @@ class Repo:
     def package(self) -> "Package":
         return _read_package(self)
 
+    @cached_property
+    def npm_scripts(self) -> set[str]:
+        """Script names from every package.json, since a README may `cd` into a subfolder."""
+        found: set[str] = set()
+        for name in self.files:
+            if Path(name).name != "package.json":
+                continue
+            try:
+                found.update(json.loads(self.read(name)).get("scripts", {}))
+            except (json.JSONDecodeError, AttributeError, TypeError):
+                continue  # a broken manifest names no scripts
+        return found
+
     def read(self, name: str) -> str:
         return (self.root / name).read_text(encoding="utf-8", errors="replace")
 

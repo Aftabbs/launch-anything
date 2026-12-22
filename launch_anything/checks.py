@@ -39,6 +39,10 @@ PLAIN_PACKAGE = re.compile(r"^@?[A-Za-z0-9][\w.-]*(?:/[\w.-]+)?$")
 SCRIPT_RUN = re.compile(
     r"\b(?:python3?|node|streamlit run|bash)\s+([\w./\\-]+\.(?:py|js|mjs|sh))\b"
 )
+NPM_RUN = re.compile(r"\b(?:npm|pnpm|yarn|bun) run ([\w:.-]+)")
+PROJECT_RUN = re.compile(
+    r"\b(?:(?:npm|pnpm|yarn|bun) (?:start|dev)|cargo run|go run|flutter run|make)\b"
+)
 BADGE = re.compile(r"shields\.io|badge|/workflows/|codecov|coveralls", re.IGNORECASE)
 DECORATION = re.compile(r"logo|icon|banner|avatar|social", re.IGNORECASE)
 MEDIA = re.compile(r"\.(?:gif|png|jpe?g|webp|svg|mp4|webm|mov)$", re.IGNORECASE)
@@ -153,6 +157,11 @@ def check_example(repo: Repo) -> Result:
             return Result("example", PASS, f"found: {line}")
         if script:
             missing.append(script[1])
+        npm = NPM_RUN.search(line)
+        if (npm and npm[1] in repo.npm_scripts) or PROJECT_RUN.search(line):
+            return Result("example", PASS, f"found: {line}")
+        if npm:
+            missing.append(f"npm script '{npm[1]}'")
     names = [n for n in (repo.package.name, *repo.package.commands) if n]
     for line in lines:
         if any(_mentions(line, name) for name in names):

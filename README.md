@@ -32,7 +32,7 @@ Exit codes: `0` done, `1` a check failed (only with `--strict`), `2` bad argumen
 | `promise` | no short sentence under the title says what the project does |
 | `install` | no code block has an install command, the command has a placeholder in it, or it installs a package with another name than your manifest |
 | `demo` | the README has no screenshot, GIF or recording, or the file is not in the repo |
-| `example` | no code block uses the project, or it runs a script that is not in the repo |
+| `example` | no code block uses the project, or it runs a script or npm script that is not in the repo |
 | `links` | a relative link or image does not match a file, letter case included |
 | `licence` | the file is missing, empty, or still says `[year]` |
 | `social-preview` | there is no 1280x640 image under 1 MB |
