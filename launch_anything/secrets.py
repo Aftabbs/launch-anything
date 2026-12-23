@@ -1,6 +1,7 @@
 """Find strings that are almost certainly live credentials. Never prints the value."""
 
 import re
+from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 
 from launch_anything.repo import Repo
@@ -49,14 +50,24 @@ def _scan(repo: Repo, name: str) -> list[str]:
     if repo.is_git and ENV_FILE.search(name):
         hits.append(f"{name} (environment file is not ignored by git)")
     text = _text(repo, name)
+    for kind, start in _matches(text):
+        line = text.count("\n", 0, start) + 1
+        hits.append(f"{name}:{line} ({kind})")
+    return hits
+
+
+def kinds_in(text: str) -> list[str]:
+    """Return the kinds of secret found in a string, such as captured command output."""
+    return sorted({kind for kind, _ in _matches(text)})
+
+
+def _matches(text: str) -> Iterator[tuple[str, int]]:
     for kind, (prefixes, pattern) in COMPILED.items():
         if not any(prefix in text for prefix in prefixes):
             continue
         for match in pattern.finditer(text):
             if not PLACEHOLDER.search(match[0]):
-                line = text.count("\n", 0, match.start()) + 1
-                hits.append(f"{name}:{line} ({kind})")
-    return hits
+                yield kind, match.start()
 
 
 def _text(repo: Repo, name: str) -> str:

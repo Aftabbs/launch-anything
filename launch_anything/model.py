@@ -14,3 +14,7 @@ class Result:
 
     def as_dict(self) -> dict[str, str]:
         return asdict(self)
+
+
+class UsageError(Exception):
+    """Something the user can fix. The command line prints it and exits 2."""

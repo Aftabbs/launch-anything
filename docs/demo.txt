@@ -1,0 +1,5 @@
+# The demo GIF in the README: run from the folder that holds the clone.
+# launch-anything gif docs/demo.txt <that folder> --columns 110 --force
+launch-anything check Book-Writing-AI-Agent
+launch-anything preview Book-Writing-AI-Agent
+launch-anything check Book-Writing-AI-Agent

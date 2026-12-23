@@ -2,13 +2,18 @@
 
 Point it at a repo and get a list of what is missing before you launch.
 
+![Terminal recording: a repo passes 5 of 9 checks, gets a social preview image drawn, then passes 6 of 9](docs/demo.gif)
+
+The recording is a real run on [one of my own repos](https://github.com/Aftabbs/Book-Writing-AI-Agent),
+made with the `gif` command from [docs/demo.txt](docs/demo.txt).
+
 ## Install
 
 Not on PyPI yet, so install it from GitHub:
 
     pipx install git+https://github.com/Aftabbs/launch-anything
 
-Python 3.10 or newer. No runtime dependencies on 3.11 and up.
+Python 3.10 or newer. The one runtime dependency on 3.11 and up is Pillow, for the images.
 
 ## Use
 
@@ -24,6 +29,26 @@ You get one line per check, and `launch-anything.report.md` with a fix for each 
 | `--offline` | Do not ask GitHub for topics and the social preview setting |
 
 Exit codes: `0` done, `1` a check failed (only with `--strict`), `2` bad arguments or no such folder.
+
+## Social preview
+
+    launch-anything preview path/to/repo
+
+Draws `docs/social-preview.png` (1280x640) from the README: the title, the first sentence and the
+install command. It does not invent text. If the README has no opening sentence, it stops and asks
+for `--tagline`. `--screenshot FILE` puts an image on the right. GitHub has no API for the social
+preview, so you upload the file yourself in the repo settings.
+
+## Terminal GIF
+
+    launch-anything gif demo.txt path/to/repo
+
+`demo.txt` holds one command per line. The commands **really run**, in the repo folder, so only use
+a script you wrote or have read. Their output is drawn as a terminal session and saved to
+`docs/demo.gif`. It is not a screen capture: colours and progress animations are dropped. Your home
+folder path is shown as `~`, and no GIF is written if the output holds a known API key format.
+
+Neither command replaces an existing file unless you pass `--force`.
 
 ## What it checks
 
@@ -51,6 +76,9 @@ Topics are read through the [GitHub CLI](https://cli.github.com). Without it, th
 - The secret scan knows 12 key formats and reads current files, not git history. For history use
   [gitleaks](https://github.com/gitleaks/gitleaks).
 - It reads `README.md`. Other formats, such as reStructuredText, count as missing.
+- The images use a system font without complex text shaping. `preview` refuses letters the font
+  lacks and leaves out such emoji; `gif` draws them as `?`.
+- The GIF secret scan cannot know your other private data. Watch the GIF before you publish it.
 - Passing means nothing on this list is missing. It does not mean the project is good.
 
 ## Develop
