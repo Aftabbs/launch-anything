@@ -11,6 +11,7 @@ MUTED = "#9da7b3"
 ACCENT = "#7ee787"
 
 NO_SUCH_CHARACTER = "\U0010fffe"
+EMOJI_PLANE = range(0x1F000, 0x20000)
 VARIATION_SELECTORS = {chr(code) for code in range(0xFE00, 0xFE10)}
 
 FONT_FILES = {
@@ -40,9 +41,15 @@ def missing_characters(text: str, face) -> set[str]:
 def drop_undrawable_symbols(text: str, face) -> tuple[str, bool]:
     """Leave out emoji the font lacks. Say whether anything else cannot be drawn."""
     missing = missing_characters(text, face)
-    symbols = {c for c in missing if unicodedata.category(c) == "So"}
+    symbols = {c for c in missing if _is_symbol(c)}
     kept = "".join(c for c in text if c not in symbols)
     return " ".join(kept.split()), bool(missing - symbols)
+
+
+def _is_symbol(character: str) -> bool:
+    category = unicodedata.category(character)
+    # An older Python does not know the newest emoji yet and calls them unassigned.
+    return category == "So" or (category == "Cn" and ord(character) in EMOJI_PLANE)
 
 
 def _shape(face, character: str) -> tuple:
