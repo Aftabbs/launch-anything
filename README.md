@@ -43,8 +43,8 @@ preview, so you upload the file yourself in the repo settings.
 
 `demo.txt` holds one command per line. The commands **really run**, in the repo folder, so only use
 a script you wrote or have read. Their output is drawn as a terminal session and saved to
-`docs/demo.gif`. It is not a screen capture: colours and progress animations are dropped. Your home
-folder path is shown as `~`, and no GIF is written if the output holds a known API key format.
+`docs/demo.gif`. It is not a screen capture: colours and progress animations are dropped. Paths to your
+home folder are shown as `~`, and no GIF is written if the output holds a known API key format.
 
 Neither command replaces an existing file unless you pass `--force`.
 
@@ -52,13 +52,13 @@ Neither command replaces an existing file unless you pass `--force`.
 
 | Check | It fails when |
 |---|---|
-| `promise` | no short sentence under the title says what the project does |
-| `install` | no code block has an install command, the command has a placeholder in it, or it installs a package with another name than your manifest |
+| `promise` | there is no sentence of 160 characters or fewer under the title (its meaning is not judged) |
+| `install` | no code block has an install command, the command has a placeholder in it, or it installs a package with another name than your `pyproject.toml` or `package.json` |
 | `demo` | the README has no screenshot, GIF or recording, or the file is not in the repo |
-| `example` | no code block uses the project, or it runs a script or npm script that is not in the repo |
+| `example` | no code block runs a script that exists, an npm script or project runner, or names the project (with no manifest, any command counts) |
 | `links` | a relative link or image does not match a file, letter case included |
 | `licence` | the file is missing, empty, or still says `[year]` |
-| `social-preview` | there is no 1280x640 image under 1 MB |
+| `social-preview` | no `.png` or `.jpg` named like `social-preview` is 1280x640 and under 1 MB (with no such file, one uploaded on GitHub passes) |
 | `topics` | the GitHub repo has none |
 | `secrets` | a file holds a string in the format of a known API key, or a `.env` file is not ignored |
 
@@ -69,11 +69,15 @@ Topics are read through the [GitHub CLI](https://cli.github.com). Without it, th
 
 ## Limits
 
-- It checks that the install command is there and names the right package. It does not run it.
+- It checks that the install command is there, and for Python and npm packages the package name.
+  It does not run the command.
 - Images and videos hosted elsewhere are accepted without opening them.
-- The secret scan knows 12 key formats and reads current files, not git history. For history use
+- The secret scan knows 12 key formats. It skips files over 1 MB, binary files and obvious
+  placeholders, and of the env files it flags only `.env`, `.env.local`, `.env.production` and
+  `.env.development`, in git repos. It reads current files, not git history. For history use
   [gitleaks](https://github.com/gitleaks/gitleaks).
-- It reads `README.md`. Other formats, such as reStructuredText, count as missing.
+- It reads `README.md` or `README.markdown` at the top of the repo. Other formats, such as
+  reStructuredText, count as missing.
 - The images use a system font without complex text shaping. `preview` refuses letters the font
   lacks and leaves out such emoji; `gif` draws them as `?`.
 - The GIF secret scan cannot know your other private data. Watch the GIF before you publish it.

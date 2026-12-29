@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -83,3 +84,22 @@ def test_a_character_the_font_lacks_is_marked_not_drawn_as_a_box():
     terminal = render([Step("x", "ok \ufe0f \U0010fffd", 0)], columns=40)
     assert terminal.undrawable == {"\U0010fffd"}
     assert ("ok \ufe0f ?", "#e6edf3") in terminal.lines
+
+
+def test_every_spelling_of_the_home_folder_is_hidden(monkeypatch):
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: cls("/home/sam")))
+    raw = "/home/sam/a\n//home//sam/b\n/home/samuel/c"
+    assert clean(raw) == "~/a\n~/b\n/home/samuel/c"
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows path spellings")
+def test_windows_spellings_of_the_home_folder_are_hidden(monkeypatch):
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: cls(r"C:\Users\Sam")))
+    spellings = [
+        r"C:\Users\Sam",
+        r"C:\\Users\\Sam",
+        "c:/users/sam",
+        "/c/Users/Sam",
+        "/mnt/c/Users/Sam",
+    ]
+    assert clean("\n".join(s + "/x" for s in spellings)) == "\n".join(["~/x"] * 5)

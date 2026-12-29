@@ -50,7 +50,8 @@ def run(commands: list[str], folder: Path, columns: int, timeout: float) -> list
             )
         except subprocess.TimeoutExpired as error:
             raise UsageError(f"'{command}' ran for more than {timeout:g} seconds") from error
-        steps.append(Step(command, clean(done.stdout.decode("utf-8", "replace")), done.returncode))
+        output = clean(done.stdout.decode("utf-8", "replace"))
+        steps.append(Step(_hide_home(command), output, done.returncode))
     _refuse_secrets(steps)
     return steps
 
@@ -65,12 +66,16 @@ def clean(output: str) -> str:
 
 def _hide_home(text: str) -> str:
     """A published GIF should not show the user's account name."""
-    home = str(Path.home())
-    if len(Path(home).parts) < 2:
+    parts = Path.home().parts
+    if len(parts) < 2:
         return text
-    for spelling in (home, home.replace("\\", "/")):
-        text = re.sub(re.escape(spelling), "~", text, flags=re.IGNORECASE)
-    return text
+    # One home folder, many spellings: C:\\Users\\a, the same with doubled backslashes (JSON,
+    # tracebacks), C:/Users/a, and /c/Users/a from Git Bash or /mnt/c/Users/a from WSL.
+    drive = re.fullmatch(r"([A-Za-z]):\\?", parts[0])
+    root = rf"(?:{drive[1]}:|(?:/mnt)?/{drive[1]})" if drive else ""
+    separator = r"[\\/]+"
+    pattern = root + separator + separator.join(re.escape(part) for part in parts[1:])
+    return re.sub(pattern + r"(?![\w.-])", "~", text, flags=re.IGNORECASE)
 
 
 def _refuse_secrets(steps: list[Step]) -> None:
