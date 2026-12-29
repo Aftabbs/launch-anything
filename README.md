@@ -9,11 +9,9 @@ made with the `gif` command from [docs/demo.txt](docs/demo.txt).
 
 ## Install
 
-Not on PyPI yet, so install it from GitHub:
+    pipx install launch-anything
 
-    pipx install git+https://github.com/Aftabbs/launch-anything
-
-Python 3.10 or newer. The one runtime dependency on 3.11 and up is Pillow, for the images.
+Or `pip install launch-anything`. Python 3.10 or newer. The one runtime dependency on 3.11 and up is Pillow, for the images.
 
 ## Use
 
