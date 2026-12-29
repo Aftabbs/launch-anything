@@ -75,7 +75,7 @@ def _hide_home(text: str) -> str:
     root = rf"(?:{drive[1]}:|(?:/mnt)?/{drive[1]})" if drive else ""
     separator = r"[\\/]+"
     pattern = root + separator + separator.join(re.escape(part) for part in parts[1:])
-    return re.sub(pattern + r"(?![\w.-])", "~", text, flags=re.IGNORECASE)
+    return re.sub(pattern + r"(?![\w-]|\.\w)", "~", text, flags=re.IGNORECASE)
 
 
 def _refuse_secrets(steps: list[Step]) -> None:
