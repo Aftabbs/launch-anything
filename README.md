@@ -55,7 +55,7 @@ Neither command replaces an existing file unless you pass `--force`.
 | `promise` | there is no sentence of 160 characters or fewer under the title (its meaning is not judged) |
 | `install` | no code block has an install command, the command has a placeholder in it, or it installs a package with another name than your `pyproject.toml` or `package.json` |
 | `demo` | the README has no screenshot, GIF or recording, or the file is not in the repo |
-| `example` | no code block runs a script that exists, an npm script or project runner, or names the project (with no manifest, any command counts) |
+| `example` | no code block runs a script that exists, an npm script or project runner, or names the project (a missing script also fails it unless another line passes; with no manifest, any other command counts) |
 | `links` | a relative link or image does not match a file, letter case included |
 | `licence` | the file is missing, empty, or still says `[year]` |
 | `social-preview` | no `.png` or `.jpg` named like `social-preview` is 1280x640 and under 1 MB (with no such file, one uploaded on GitHub passes) |

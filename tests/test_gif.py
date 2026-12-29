@@ -88,8 +88,8 @@ def test_a_character_the_font_lacks_is_marked_not_drawn_as_a_box():
 
 def test_every_spelling_of_the_home_folder_is_hidden(monkeypatch):
     monkeypatch.setattr(Path, "home", classmethod(lambda cls: cls("/home/sam")))
-    raw = "/home/sam/a\n//home//sam/b\n/home/samuel/c"
-    assert clean(raw) == "~/a\n~/b\n/home/samuel/c"
+    raw = "/home/sam/a\n//home//sam/b\n/home/samuel/c\nno /home/sam."
+    assert clean(raw) == "~/a\n~/b\n/home/samuel/c\nno ~."
 
 
 @pytest.mark.skipif(os.name != "nt", reason="Windows path spellings")
